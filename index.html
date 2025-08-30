@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Question Quality Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 900px;
+            padding: 1rem;
+        }
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 1rem;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.75rem 0;
+        }
+        .table-row:first-child {
+            border-top: 1px solid #e5e7eb;
+        }
+        .question-text {
+            font-weight: 500;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+        .buttons-container {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+        .question-index {
+            font-weight: 600;
+            min-width: 25px;
+            text-align: right;
+        }
+        .table-header {
+            font-weight: 700;
+            padding: 0.75rem 0;
+            border-bottom: 2px solid #6b7280;
+            color: #111827;
+            display: grid;
+            grid-template-columns: min-content 1fr 150px;
+            gap: 1rem;
+            align-items: center;
+        }
+        .group-header {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #1f2937;
+            padding: 1rem 0 0.5rem;
+            border-bottom: 2px solid #9ca3af;
+        }
+        button {
+            transition: transform 0.1s ease-in-out;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .score-box {
+            background-color: #d1d5db;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+            .table-header {
+                grid-template-columns: min-content 1fr 120px;
+                font-size: 0.875rem;
+            }
+            .table-row {
+                grid-template-columns: 1fr 120px;
+            }
+            .buttons-container {
+                flex-direction: column;
+                gap: 0.25rem;
+                align-items: flex-end;
+            }
+            .buttons-container button {
+                width: 100%;
+                text-align: center;
+                padding: 0.25rem 0.5rem;
+            }
+            .question-index {
+                min-width: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+<div class="container mx-auto mt-8 p-6 bg-white rounded-lg shadow-xl">
+    <h1 class="text-3xl font-bold text-center mb-4">Survey Question Quality Checklist</h1>
+    <p class="text-center text-gray-600 mb-8">Click on the buttons to score your survey questions against the criteria. Your score will update automatically.</p>
+
+    <div class="score-box">
+        Your Score: <span id="yes-count">0</span> / <span id="denom-count">0</span>
+    </div>
+
+    <div id="checklist-container"></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const questions = [
+            "Is the question necessary to answer your research question?",
+            "Can the question be understood by all members of your target audience?",
+            "Is the question free of jargon or technical terms?",
+            "Is the question simple and focused on a single concept?",
+            "Does the question avoid leading or suggestive language?",
+            "Can the question be answered accurately and honestly by the respondent?",
+            "Does the question use a neutral and unbiased tone?",
+            "Is the question specific enough to provide useful data?",
+            "Is the question relevant to the respondent's lived experience?",
+            "Is the question free of personal assumptions about the respondent?",
+            "Does the question use plain, everyday language?",
+            "Is the question short and concise?",
+            "Is the grammar and syntax correct?",
+            "Is the spelling correct?",
+            "Is the question written in a consistent style?",
+            "Does the question use a consistent time frame?",
+            "Does the question use a consistent unit of measurement?",
+            "Are any key terms clearly defined if they could be ambiguous?",
+            "Does the question avoid negatives or double negatives?",
+            "Does the question avoid emotionally charged words?",
+            "Does the question have appropriate response options for its purpose?",
+            "Do the response options cover all possible answers (are they exhaustive)?",
+            "Are the response options distinct and non-overlapping (are they mutually exclusive)?",
+            "If using a Likert scale, is the number of options appropriate?",
+            "Is there an 'I don't know' or 'Not applicable' option for questions where it's needed?",
+            "If using a numerical scale, is the scale clearly labeled?",
+            "Does the question avoid requiring a specific numerical answer if a range is more appropriate?",
+            "Is the response scale balanced?",
+            "If using a multiple-choice question, are the choices easy to read and understand?",
+            "Do all response options have a clear meaning to the respondent?",
+            "Is the question free from social desirability bias?",
+            "Does the question respect the privacy of the respondent?",
+            "Is the question free from gender, cultural, or other demographic biases?",
+            "Is the question free from loaded language that implies a 'right' answer?",
+            "Is the question free from hypothetical scenarios that might confuse the respondent?",
+            "Does the question avoid asking about a respondent's motives or reasons for behavior, which they may not know themselves?",
+            "Does the question avoid asking about private or sensitive information unless absolutely necessary?",
+            "Is the question free of condescending or judgmental phrasing?",
+            "Is the question free from double-barreled questions, where two ideas are presented as one?",
+            "Is the question free of complex clauses or long sentences?",
+            "Is the question placed in a logical order within the questionnaire?",
+            "Does the question naturally flow from the previous one?",
+            "Are similar questions grouped together to avoid confusion?",
+            "Does the question introduce a new topic smoothly?",
+            "Is the question as short as it can be without losing meaning?",
+            "Have you pre-tested this question with a peer to see if they understand it?",
+            "Does the question contribute to a holistic understanding of your research topic?",
+            "Does the question make it easy for you to analyze the data later?",
+            "If open-ended, is the question phrased to elicit a detailed, useful response?",
+            "Does the question seem like a natural part of a conversation, rather than a cold interrogation?"
+        ];
+
+        const checklistContainer = document.getElementById('checklist-container');
+
+        const groupHeaders = [
+            "Core Quality & Feasibility",
+            "Phrasing & Clarity",
+            "Response & Scale",
+            "Bias & Ethics",
+            "Flow & Overall Review"
+        ];
+
+        let groupIndex = 0;
+        let groupBreakpoints = [10, 20, 30, 40, 50];
+
+        questions.forEach((q, index) => {
+            if (index === 0 || groupBreakpoints.includes(index)) {
+                const header = document.createElement('div');
+                header.className = 'group-header';
+                header.textContent = groupHeaders[groupIndex++];
+                checklistContainer.appendChild(header);
+            }
+
+            const row = document.createElement('div');
+            row.className = 'table-row';
+
+            const questionIndex = document.createElement('span');
+            questionIndex.className = 'question-index';
+            questionIndex.textContent = `${index + 1}.`;
+            row.appendChild(questionIndex);
+
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.textContent = q;
+            row.appendChild(questionText);
+
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.className = 'buttons-container';
+
+            const yesBtn = document.createElement('button');
+            yesBtn.className = 'bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-2 rounded-full text-xs';
+            yesBtn.textContent = 'Yes';
+            yesBtn.onclick = () => handleButtonClick(row, 1);
+
+            const noBtn = document.createElement('button');
+            noBtn.className = 'bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-2 rounded-full text-xs';
+            noBtn.textContent = 'No';
+            noBtn.onclick = () => handleButtonClick(row, 0);
+
+            const notSureBtn = document.createElement('button');
+            notSureBtn.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-2 rounded-full text-xs';
+            notSureBtn.textContent = 'Not sure';
+            notSureBtn.onclick = () => handleButtonClick(row, 0.5);
+
+            buttonsContainer.appendChild(yesBtn);
+            buttonsContainer.appendChild(notSureBtn);
+            buttonsContainer.appendChild(noBtn);
+            row.appendChild(buttonsContainer);
+
+            checklistContainer.appendChild(row);
+
+            row.setAttribute('data-score', '-1'); // -1 indicates not yet answered
+        });
+
+        function refreshScore() {
+            let yesCount = 0;
+            let denomCount = 0;
+            const rows = document.querySelectorAll('.table-row');
+            rows.forEach(row => {
+                const score = parseFloat(row.getAttribute('data-score'));
+                if (score === 1) { // Yes
+                    yesCount++;
+                    denomCount++;
+                } else if (score === 0) { // No
+                    denomCount++;
+                }
+            });
+            document.getElementById('yes-count').textContent = yesCount;
+            document.getElementById('denom-count').textContent = denomCount;
+        }
+
+        function handleButtonClick(row, value) {
+            row.setAttribute('data-score', value);
+
+            const buttons = row.querySelectorAll('button');
+            buttons.forEach(btn => btn.classList.remove('opacity-100', 'ring-2', 'ring-offset-2', 'ring-blue-500'));
+
+            if (value === 1) {
+                row.querySelector('.bg-green-500').classList.add('opacity-100', 'ring-2', 'ring-offset-2', 'ring-blue-500');
+            } else if (value === 0.5) {
+                row.querySelector('.bg-yellow-500').classList.add('opacity-100', 'ring-2', 'ring-offset-2', 'ring-blue-500');
+            } else {
+                row.querySelector('.bg-red-500').classList.add('opacity-100', 'ring-2', 'ring-offset-2', 'ring-blue-500');
+            }
+            refreshScore();
+        }
+    });
+</script>
+
+</body>
+</html>
